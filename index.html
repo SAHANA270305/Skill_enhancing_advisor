@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Skill Enhancing Routine</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to bottom right, #4e54c8, #8f94fb);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: #f5f2ff;
+            border-radius: 20px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            padding: 30px;
+            width: 90%;
+            max-width: 700px;
+        }
+        h1 {
+            text-align: center;
+            color: #311b92;
+        }
+        label {
+            font-weight: bold;
+            margin-top: 15px;
+            display: block;
+        }
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        .checkbox-group label {
+            font-weight: normal;
+            display: block;
+        }
+        button {
+            background-color: #512da8;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #311b92;
+        }
+        #chatbox {
+            margin-top: 30px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.1);
+        }
+        .chat-message {
+            margin: 10px 0;
+        }
+        .chat-message.bot {
+            color: #311b92;
+            font-style: italic;
+        }
+        .language-toggle {
+            margin-top: 20px;
+            display: block;
+            text-align: right;
+        }
+    </style>
+    <script>
+        async function sendChat() {
+            const userMessage = document.getElementById("userInput").value;
+            const chatHistory = document.getElementById("chatHistory");
+            const userPara = document.createElement("p");
+            userPara.textContent = "You: " + userMessage;
+            chatHistory.appendChild(userPara);
+
+            const response = await fetch("/chatbot", {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: userMessage })
+            });
+
+            const data = await response.json();
+            const botPara = document.createElement("p");
+            botPara.className = "chat-message bot";
+            botPara.textContent = "Bot: " + data.reply;
+            chatHistory.appendChild(botPara);
+
+            document.getElementById("userInput").value = "";
+        }
+
+        function toggleLanguage() {
+            const lang = document.getElementById('language').value;
+            document.querySelectorAll('[data-en]').forEach(el => {
+                el.innerHTML = el.getAttribute(`data-${lang}`);
+            });
+        }
+    </script>
+</head>
+<body>
+<div class="container">
+    
+
+    <h1 data-en="🌟 Skill Enhancing Routine 🌟" >🌟 Skill Enhancing Routine 🌟</h1>
+    <p style="text-align:center; color:#555; font-style:italic;">{{ quote }}</p>
+
+    <form action="/submit" method="post">
+        <label for="name">Your Name:</label>
+        <input type="text" id="name" name="name" required>
+
+        <label>Choose Your Interests:</label>
+        <div class="checkbox-group">
+            {% for key, value in interests.items() %}
+                <label><input type="checkbox" name="interests" value="{{ key }}"> {{ value }}</label>
+            {% endfor %}
+        </div>
+
+        <label for="goal">What is your biggest career goal?</label>
+        <input type="text" id="goal" name="goal" placeholder="e.g., Become a tech CEO, build impact..." required>
+
+        <label for="learning_style">Preferred Learning Style:</label>
+        <select id="learning_style" name="learning_style" required>
+            <option value="">--Choose One--</option>
+            <option value="videos">Watching Videos</option>
+            <option value="hands-on">Hands-on Projects</option>
+            <option value="reading">Reading Blogs/Books</option>
+            <option value="courses">Taking Structured Courses</option>
+        </select>
+
+
+
+        <label>Are you a first-generation student?</label>
+        <select name="first_gen">
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+        </select><br><br>
+
+        <label>Where are you from?</label>
+        <select name="location">
+            <option value="urban">Urban</option>
+            <option value="rural">Rural</option>
+        </select><br><br>
+
+        <button type="submit">🚀 Show My Career Path</button>
+    </form>
+
+    <div id="chatbox">
+        <h3>🤖 CareerBot – Ask me anything!</h3>
+        <div id="chatHistory"></div>
+        <input type="text" id="userInput" placeholder="Ask for tips, motivation, etc." />
+        <button onclick="sendChat()">Send</button>
+    </div>
+</div>
+</body>
+</html>
+
